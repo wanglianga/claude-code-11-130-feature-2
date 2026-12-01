@@ -80,6 +80,10 @@ try {
   });
 
   await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'networkidle' });
+  // The app now opens on the assembly tab; switch to the single-part sketch
+  // editor for the original sketch acceptance checks.
+  const sketchTab = page.getByRole('button', { name: '单件草图' });
+  if (await sketchTab.count()) await sketchTab.click();
   await page.waitForSelector('.canvas-shell svg');
   check('应用加载并渲染画布', true);
 
@@ -222,7 +226,10 @@ try {
   await page.getByRole('button', { name: /保存更改|已保存|保存中/ }).first().click();
   await page.waitForTimeout(600);
   await page.reload({ waitUntil: 'networkidle' });
+  const sketchTab2 = page.getByRole('button', { name: '单件草图' });
+  if (await sketchTab2.count()) await sketchTab2.click();
   await page.waitForSelector('.canvas-shell svg');
+  check('sketch restored after refresh', true);
   await page.waitForTimeout(500);
   const restoredPoints = await page.locator('.side-section:has(h2:text("点")) .item .mono').allInnerTexts();
   check('刷新后从 IndexedDB 恢复工程', ['A', 'B', 'C', 'D'].every((n) => restoredPoints.includes(n)), restoredPoints.join(','));

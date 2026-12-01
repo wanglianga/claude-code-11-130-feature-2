@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import Canvas from './ui/Canvas';
+import AssemblyView from './ui/AssemblyView';
 import { AcceptancePanel, DocumentPanel, GeometryPanel, ProjectsPanel } from './ui/panels';
 import { DimensionHint, Inspector, SolvePanel, Toolbar } from './ui/shell';
 import type { DimKind, Tool } from './ui/shell';
@@ -19,6 +20,8 @@ import { buildRectangleDoc, buildTwoRectangleDoc, withEqualWidthBridge } from '.
 import { exportSketchSvg } from './core/exportSvg';
 import { deserializeDoc, serializeDoc } from './core/serialize';
 import { runAcceptance } from './core/acceptance';
+import { deserializeAssembly, serializeAssembly } from './core/assemblySerialize';
+import type { AssemblyDoc } from './core/assembly';
 import {
   StaleWriteError,
   StoredProject,
@@ -59,6 +62,47 @@ function uniqueDocId(): string {
 }
 
 export default function App() {
+  const [mode, setMode] = useState<'sketch' | 'assembly'>('assembly');
+  return (
+    <div className="app-root">
+      <div className="mode-switch">
+        <span className="brand-mini">参数草图台</span>
+        <button className={mode === 'assembly' ? 'active' : ''} onClick={() => setMode('assembly')}>
+          装配视图
+        </button>
+        <button className={mode === 'sketch' ? 'active' : ''} onClick={() => setMode('sketch')}>
+          单件草图
+        </button>
+      </div>
+      {mode === 'assembly' ? <AssemblyMount /> : <SketchView />}
+    </div>
+  );
+}
+
+const ASSEMBLY_STORAGE_KEY = 'parametric-assembly-current';
+
+function AssemblyMount() {
+  const [initial] = useState<AssemblyDoc | null>(() => {
+    try {
+      const raw = localStorage.getItem(ASSEMBLY_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = deserializeAssembly(JSON.parse(raw));
+      return parsed.doc;
+    } catch {
+      return null;
+    }
+  });
+  const onDocChange = useCallback((doc: AssemblyDoc) => {
+    try {
+      localStorage.setItem(ASSEMBLY_STORAGE_KEY, JSON.stringify(serializeAssembly(doc)));
+    } catch {
+      /* storage is best effort */
+    }
+  }, []);
+  return <AssemblyView initial={initial} onDocChange={onDocChange} downloadText={downloadText} safeName={sanitizeFilename} />;
+}
+
+function SketchView() {
   const [state, dispatch] = useReducer(reducer, initialState(buildRectangleDoc()));
   const [camera, setCamera] = useState<Camera>(DEFAULT_CAMERA);
   const [tool, setTool] = useState<Tool>('select');

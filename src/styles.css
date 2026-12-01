@@ -246,3 +246,36 @@ input:focus, select:focus { outline: 2px solid #bfd0ff; outline-offset: 1px; }
 .hint-inline { background: var(--soft); border: 1px dashed var(--line); border-radius: 8px; padding: 7px 9px; color: var(--muted); font-size: 11.5px; }
 
 .scroll-list { max-height: 210px; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+
+/* ---------- assembly view ---------- */
+.app-root { display: flex; flex-direction: column; height: 100vh; }
+.mode-switch {
+  display: flex; align-items: center; gap: 6px; padding: 6px 14px;
+  background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.mode-switch .brand-mini { font-weight: 700; margin-right: 8px; font-size: 13px; }
+.mode-switch button { padding: 4px 12px; }
+.mode-switch button.active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); font-weight: 600; }
+
+.assembly-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.assembly-toolbar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.button-like {
+  border: 1px solid var(--line); background: var(--panel); border-radius: 7px;
+  padding: 5px 10px; cursor: pointer; font-size: 13px;
+}
+.button-like:hover { background: var(--soft); }
+.assembly-body {
+  flex: 1; min-height: 0; display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+}
+.assembly-stage { min-height: 0; overflow: hidden; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.assembly-side { min-height: 0; overflow: auto; background: var(--panel); border-left: 1px solid var(--line); }
+.tpl-card { border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.release-row { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+.issue-row { display: flex; gap: 7px; align-items: flex-start; font-size: 11.5px; padding: 4px 6px; border-radius: 7px; }
+.issue-row.error { background: #fef2f2; border: 1px solid #fca5a5; color: #7f1d1d; }
+.issue-row.warn { background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; }
+.hide-sm { display: inline-flex; }
